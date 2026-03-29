@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Budget {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  amount      Decimal   @db.Decimal(10, 2)
+  category    String
+  month       DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  expenses    Expense[]
+}
+
+model Expense {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  budgetId  Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budget    Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  title     String
+  amount    Decimal  @db.Decimal(10, 2)
+  spentAt   DateTime
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime
+  description String
+  type        String
+  amount      Decimal  @db.Decimal(10, 2)
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id                Int           @id @default(autoincrement())
+  name              String
+  email             String?       @unique
+  preferredCurrency String        @default("USD")
+  locale            String        @default("en-US")
+  openingBalance    Decimal       @default(0) @db.Decimal(10, 2)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  budgets           Budget[]
+  expenses          Expense[]
+  transactions      Transaction[]
+}
